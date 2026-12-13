@@ -1,0 +1,778 @@
+================================================================================
+PRODUCT REQUIREMENTS DOCUMENT (PRD)
+================================================================================
+PRODUCT NAME : CompareStay
+TAGLINE      : "Swipe. Compare. Settle."  |  Hinglish tagline: "PG milna, tension-free."
+VERSION      : 1.0
+DATE         : Nov 2026
+AUTHOR       : Product & Design (AI PM Mode)
+STATUS       : READY FOR BUILD — phase-wise, Copilot-friendly
+================================================================================
+
+
+================================================================================
+0) HOW TO USE THIS FILE WITH COPILOT (READ THIS FIRST)
+================================================================================
+- Build strictly PHASE BY PHASE. Do NOT jump ahead.
+- Each phase = 1 milestone. Every phase has: Goal, Tasks, Data, UI spec,
+  Acceptance Criteria (AC), and "Definition of Done".
+- At the start of each phase, ask Copilot:
+    "Read PRD_CompareStay.txt, Phase <X>. List the files you will create,
+     then build Phase <X> fully. Verify against Acceptance Criteria."
+- Phase 1 needs ZERO backend. Everything runs on mock data (data.js).
+- Keep every phase deployable (it should always run). No half-broken states.
+- Follow the DESIGN DNA (Section 6) in every screen, every phase.
+- One commit/PR per phase. Message format: "Phase X: <one-line summary>".
+
+
+================================================================================
+1) PRODUCT SNAPSHOT
+================================================================================
+WHAT IS IT   : A Gen-Z-first PG (Paying Guest) comparison web app for India.
+               Users browse PGs near their college/office, compare up to 3 PGs
+               side-by-side on REAL monthly cost + food + rules + vibe, and pick
+               the best + cheapest one without 40 phone calls and 10 WhatsApp
+               groups.
+
+WHY          : Today's PG hunt is broken — scattered listings, hidden charges
+               (electricity, food deposit, "maintenance"), fake photos, no
+               price breakdown, and zero vibe check. Gen Z wants transparency,
+               speed, and a fun UI — not a 2008 classifieds portal.
+
+CORE PROMISE : "Full monthly cost pehle, drama baad mein."
+               Show true cost (rent + food + electricity + wifi + deposit
+               divided over stay months) BEFORE the user calls anyone.
+
+WHO          : 17-28 age group — college students, interns, early-career folks
+               moving to Delhi, Bengaluru, Pune, Hyderabad, Kota, etc.
+
+PLATFORM     : Flat Vanilla Web App (index.html + styles.css + app.js — no
+               build step, no framework). Later wrapped as a PWA / app shell
+               (Phase 3). Design phone-first (390px), scale to desktop with a
+               2-column compare view.
+
+NAME & BRANDING
+- Name       : CompareStay
+- App icon   : A stylised "PG" badge with a tiny crown on the winning card.
+- Tone       : Hinglish, friendly, zero corporate-speak. Examples:
+    Empty state   : "Yahaan khaali hai... abhi tu bata de, filter laga!"
+    Shortlisted   : "Shortlist ho gaya! Crown pehen lo."
+    Price drop    : "Price gir gayi! Aaj ke din sach mein sasta hai."
+    Curfew filter : "No curfew? We got you, night owl."
+
+
+================================================================================
+2) PROBLEM STATEMENT
+================================================================================
+User's current journey (today, no app):
+1. Google "PG near <college>" -> 6 different websites, all messy.
+2. WhatsApp group forwards -> 10 random numbers, zero proof.
+3. Visits 5 PGs in 1 day -> tired, confused, photos look fake.
+4. Moves in -> discovers Rs 4,000 "electricity surprise" + curfew at 9 PM.
+
+TOP 5 PAINS (ranked):
+P1. HIDDEN COSTS  -> Rent says 8,000, real monthly hits 13,000.
+P2. NO COMPARE    -> No way to see 2-3 PGs side-by-side on cost + food + rules.
+P3. FAKE PHOTOS   -> Listing photo vs reality gap. Gen Z trusts peers, not ads.
+P4. RULES SHOCK   -> Curfew, no-guest policy, "cooking not allowed" found late.
+P5. TOO MUCH JUGAAD -> Zero standard info; every owner describes differently.
+
+WHAT SUCCESS LOOKS LIKE:
+- A user lands, sets budget + area + food pref in < 20 seconds.
+- Sees 5-10 PGs as swipeable cards with TRUE monthly cost.
+- Compares 3 PGs in one screen, gets a "Best Value" crown automatically.
+- Shares the compare card on WhatsApp to ask a friend "bhai, ye dekh."
+- Calls/messages owner with one tap. Zero spreadsheet, zero headache.
+
+
+================================================================================
+3) TARGET USER — GEN Z PERSONAS
+================================================================================
+PERSONA 1 : "Freshie Farhan" (18, 1st-year student, Kota/Delhi)
+- Budget: Rs 6,000-9,000/month, all-in. 2-sharing, veg food must.
+- Behaviour: mobile-only, WhatsApp-first, never fills long forms, hates login
+  walls. Trusts: Instagram reels, peer reviews, memes.
+- Trigger: College admission letter. Needs PG within 2 weeks.
+- Win: cheap + food photos + distance from coaching + no curfew.
+
+PERSONA 2 : "Intern Ishita" (21, summer intern in Bengaluru, 3-month stay)
+- Budget: Rs 10,000-15,000. Girls-only PG. Guest policy matters (parents
+  visiting). Attached bathroom preferred.
+- Behaviour: researches 30 min max, makes a 3-option list, asks group chat.
+- Trigger: Internship offer letter. Needs short/flexible stay.
+- Win: transparent deposit terms, month-wise cost, safety signals.
+
+PERSONA 3 : " Grinder Gaurav " (24, junior dev in Pune, 1-year stay)
+- Budget: Rs 12,000-18,000. Co-ed fine. Wifi speed is a dealbreaker (WFH days).
+- Behaviour: data-driven, will 100% use the compare table. Notices fine print.
+- Trigger: New job. Needs long stay -> deposit math matters (per-month cost).
+- Win: true cost including deposit spread, wifi speed in listing, owner rating.
+
+SHARED GEN Z TRAITS (design for these):
+- No-signup browsing. Login ONLY when saving/shortlisting/alerting.
+- Dark mode is the default. Light mode is the "option".
+- Attention span: first screen must show value in < 3 seconds.
+- Trust > polish: real photos, real reviews, real menus beat stock images.
+- Sharing is the loop: compare cards, wishlist screenshots, price drops.
+
+
+================================================================================
+4) PRODUCT VISION & GOALS
+================================================================================
+VISION: India's most trusted, fastest, funnest way to pick a PG — where the
+FULL monthly cost and the real rules are visible before you even call.
+
+PRODUCT GOALS (next 6 months):
+G1. Reduce PG-decision time from days to < 15 minutes for an active user.
+G2. Show true monthly cost for 100% of listings (no "rent-only" tricks).
+G3. Get 3+ PGs compared per user session (the core habit).
+G4. Make the app feel like a Gen Z product: swipe, reel tours, memes, dark UI.
+
+NON-GOALS (explicitly OUT for now — see Section 17):
+- Online rent payment, lease signing, legal agreements.
+- Becoming a full brokerage / listing marketplace.
+- Cities beyond 6 launch cities at Phase 1.
+
+
+================================================================================
+5) SUCCESS METRICS (KPIs)
+================================================================================
+NORTH STAR : "Confident Decisions" — number of completed compare sessions that
+end with either a shortlist of >= 1 PG or an owner contact tap.
+
+METRICS DASHBOARD (track from Phase 2 onwards):
+M1. Sessions with >= 1 compare action        -> target 40%
+M2. Avg PGs compared per session             -> target 3
+M3. Shortlist rate per session               -> target 25%
+M4. Owner contact taps (WhatsApp/call)       -> target 12% of sessions
+M5. Compare-card shares (WhatsApp/image)     -> target 8% of sessions
+M6. Guest-to-signup conversion               -> target 15%
+M7. D7 retention (came back within 7 days)   -> target 20%
+M8. True-cost comprehension (survey: "did you know total cost before calling?") -> 85% yes
+
+
+================================================================================
+6) DESIGN DNA — GEN Z UI RULES (APPLY TO EVERY SCREEN, EVERY PHASE)
+================================================================================
+6.1 LOOK & FEEL
+- Theme: DARK by default. Light mode toggle exists but dark wins.
+- Base background     : #0E0E10 (near black)
+- Surface / cards     : #16161A with 1px border #26262C
+- Primary accent      : Electric violet #7C5CFF
+- Secondary accent    : Neon lime #C6FF3E (used ONLY for money/best-value)
+- Danger / beware     : Hot coral #FF5C5C
+- Info / links        : Sky #4EA8FF
+- Text primary        : #F5F5F7 ; secondary #9C9CA6 ; disabled #55555E
+- Gradients allowed on: hero headers, primary CTA button, best-value crown.
+  Rule: max 2 gradients visible per screen. Gradients are spice, not sauce.
+- Corner radius       : cards 20px, buttons 14px, chips pill (999px).
+- Shadows: soft, low opacity; glassmorphism only on sticky bottom bars and
+  overlays (blur 16px, bg rgba(14,14,16,0.7)).
+
+6.2 TYPOGRAPHY
+- Font: "Sora" for headings + numerals, "Inter" for body.
+  (Both free on Google Fonts — load via <link> tags, display=swap.)
+- Prices are HEROES: Rs 8,500 rendered 28-40px bold, lime accent when it's
+  the best value in a compare.
+- Tabular numerals for compare table (columns align perfectly).
+
+6.3 MOTION & FEEL (micro-interactions are not optional)
+- Page/screen transitions: 200ms ease-out slides.
+- Card tap: scale 0.98 with haptic tick.
+- Swipe stack (discovery): top card follows finger 1:1, slight rotate
+  (max 8 deg), spring return on release.
+- Shortlist action: 800ms confetti burst (violet + lime), haptic double tick.
+- Compare table: best-value cell gets a soft lime glow pulse once on open.
+- Skeletons (not spinners) for all loading states.
+- Respect prefers-reduced-motion: disable confetti + parallax, keep fades.
+
+6.4 COPY TONE
+- Hinglish, warm, punchy. Never "Dear User", never "Kindly note".
+- Prices always shown with Rs and /mo; deposits always "/refundable?" tag.
+- Empty states = illustrations + one-liner + 1 CTA. Never blank screens.
+- Error messages must say what to DO: "Network slow hai — retry dabao."
+
+6.5 ACCESSIBILITY (non-negotiable)
+- Min touch target 44x44px. Contrast ratio >= 4.5:1 for body text.
+- All icons with text labels OR aria-label. Screen-reader order = visual order.
+- Font scaling up to 130% without breaking layout (test compare table!).
+
+6.6 LAYOUT RHYTHM (mobile-first)
+- 16px screen side padding; 12px gap between cards; 24px section spacing.
+- Sticky bottom action bar (glassmorphism) on detail + compare screens.
+- F-pattern content: price + name first, then food, then rules, then reviews.
+
+6.7 iOS-FEEL ON ANY PHONE (Android users must feel like it's an iPhone app)
+This is a hard requirement. Every screen follows native-app conventions:
+- NO page reloads ever. Screen transitions only: horizontal slides with a
+  spring-approx curve cubic-bezier(.34,1.56,.64,1), 250-320ms (CSS, no libs).
+- Bottom sheets everywhere instead of new pages for filters/sheets:
+  drag handle visible, drag-to-dismiss, snap points, rubber-band edges.
+- Safe-area: env(safe-area-inset-*) padding on top + bottom ALWAYS so
+  content never touches notch/gesture bar.
+- Scroll: -webkit-overflow-scrolling: touch; overscroll-behavior: none;
+  momentum everywhere; no scroll chaining between nested areas.
+- Tap feel: -webkit-tap-highlight-color: transparent; every tappable
+  element gets :active scale(0.97) + 200ms spring release + optional
+  navigator.vibrate(8) haptic tick (Android) — iOS ignores it gracefully.
+- Sticky glass bottom bars with blur(16px) that sit flush above the
+  gesture bar — the signature "app" look.
+- Splash: 600ms branded splash on first load (logo pop + fade), then app.
+- PWA install prompt styled as an iOS-style card ("Add to Home Screen"),
+  and in standalone mode: hide browser chrome entirely, back = swipe
+  gesture + custom back handling per screen.
+- Inputs: 16px+ font size inside inputs (kills iOS zoom), auto-capitalize
+  off for search, numeric keyboards for price fields, blur-on-submit.
+- Everything must run at 60fps on a Rs 10,000 Android phone: transform +
+  opacity animations ONLY (no animating width/height/top/left),
+  will-change sparingly, content-visibility for long lists.
+
+
+================================================================================
+7) CORE USER JOURNEYS (THE 3 FLOWS THAT MATTER)
+================================================================================
+FLOW A — DISCOVER TO SHORTLIST (the money flow)
+Land (no login) -> set budget slider + city + area/college -> swipe stack of
+PG cards -> tap a card for quick view -> long-press/swipe-up to open full
+detail -> "Add to Compare" -> compare up to 3 -> best value gets crown ->
+shortlist -> signup gate (only here) -> saved.
+
+FLOW B — COMPARE TO CONTACT
+Compare screen -> tap winning PG -> detail screen -> sticky bar:
+[WhatsApp Owner] [Call] [Shortlist] -> WhatsApp opens with PRE-FILLED message:
+"Hi, main CompareStay se aa raha hoon. <PG name> ke <room type> ke liye
+interested hoon. Available hai?" -> contact logged locally.
+
+FLOW C — SHARE THE DECISION
+Compare screen -> "Share card" -> app generates ONE image (compare summary:
+3 PGs, prices, food icons, best-value crown, app watermark) -> native share
+sheet -> WhatsApp/IG story. This is the viral loop; make it beautiful.
+
+JOURNEY RULES:
+- No modal, banner, or signup prompt before the user's 2nd meaningful action.
+- Every screen has exactly ONE primary CTA. Secondary actions are ghosts.
+- "Back" always preserves state (filters, scroll, shortlist). No resets.
+
+
+================================================================================
+8) FEATURE SET — PHASE 1 : MVP (WEEKS 1-3) — "THE HONEST COMPARE"
+================================================================================
+PHASE GOAL: A stranger can find, compare, and contact a PG in < 10 minutes,
+with zero signup, zero backend, on mock data. Beautiful dark UI.
+
+8.0 TECH BASE (Copilot: set this up FIRST) — FLAT VANILLA STACK
+- Plain files ONLY: index.html + styles.css + app.js + data.js. ZERO build
+  step, zero npm. Opens by double-click AND serves fine on any static host.
+- One-page app: screen <section>s toggled via JS (no reloads) — this is
+  what creates the "installed app" feel.
+- State: plain JS state object + localStorage (compare tray, last city).
+- Data: PG_DATA object lives in data.js (compact keys — see file header).
+- Styling: CSS custom properties for ALL theme tokens; ONE stylesheet.
+- Icons: emoji set (dataset is emoji-first) + minimal inline SVG. No icon
+  libraries, no CDN frameworks.
+- Motion: CSS transitions/keyframes with spring-approx curves + tiny rAF
+  helpers. Transform/opacity only (60fps on cheap Androids).
+- Fonts: Google Fonts <link> — Sora + Inter, display=swap.
+- Must run clean with zero console errors and no external JS dependencies.
+
+8.1 F1 — HOME / DISCOVERY (screen)
+- Top: city selector (chips: Bengaluru, Delhi, Pune, Hyderabad, Kota, Mumbai).
+- Budget slider: 4,000 - 25,000 with live "Rs X,XXX /mo" bubble. Snap to 500.
+- Quick filters row (horizontally scrollable chips):
+    [Boys] [Girls] [Co-ed] [Veg] [Non-veg] [No Curfew] [AC] [Attached Bath]
+- PG card stack (Tinder-style swipe):
+    Card front: photo (16:10), name, area, distance-to-college chip,
+    true monthly cost (big, lime if cheapest in stack), gender tag,
+    top 3 amenity icons, rating badge.
+    Swipe left = pass (card flies out, subtle red tint at 40% drag).
+    Swipe right = shortlist (violet tint + confetti).
+    Swipe up = open full detail.
+    Buttons under stack: [X Pass] [<3 Shortlist] [Compare+] (fallback taps).
+- "Add to Compare" from card: appends to compare tray (max 3). Tray =
+  sticky pill at bottom: "2 PGs compare ho gaye hain. Tap. Ab dekho."
+
+AC F1:
+- First meaningful paint < 1.5s; stack interactive < 2s.
+- Filters update stack live without reload; "0 results" empty state exists
+  with illustration + "Filter loose karo" CTA that relaxes filters by one step.
+- Swipe gestures work with touch AND mouse drag AND keyboard arrows.
+- Shortlist survives refresh (localStorage).
+
+8.2 F2 — TRUE COST ENGINE (the product's brain, not a feature: it IS the app)
+Every PG's displayed price = TRUE MONTHLY COST, computed from:
+    rent_base + food_charge + electricity_policy_avg + wifi + laundry
+    + maintenance + (deposit / expected_stay_months)
+- expected_stay_months: user-settable toggle in compare screen:
+    [3 mo] [6 mo] [12 mo] — default 6. All costs recompute instantly.
+- Electricity: listing has policy: {mode: "included" | "per-unit" | "flat",
+  rate, avg_units}. Compute: flat or rate*avg_units. Show formula on tap:
+  info sheet "Kaise calculate kiya?" — transparency is a feature.
+- Deposit: shown separately + amortised; tag "Refundable? Reviews mein dekho"
+  if owner rating < 4 on deposit fairness.
+- HIDDEN CHARGE DETECTOR: any charge that is NOT in rent_base gets a coral
+  "!" chip on cards and a row in compare: "Surprise charges: Rs 2,400/mo".
+
+AC F2:
+- Cost math has unit tests (5 listings, 3 stay-durations, exact expected Rs).
+- Formula sheet reachable in 1 tap from any price.
+- If listing lacks a field -> cost shows rent_base + tag "Incomplete info"
+  (never silently fake completeness).
+
+8.3 F3 — COMPARE SCREEN (the hero screen; invest 40% of design effort)
+- Up to 3 PGs, sticky horizontal-scroll table, columns = PGs, rows = facts.
+- Column header card: photo, name, true cost (cheapest = lime + crown badge
+  "BEST VALUE" auto-computed by cost-per-quality score).
+- Rows (locked order):
+    1 True Monthly Cost        (cheapest cell = lime bg tint)
+    2 Rent base / all extras breakdown (mini table: food, elec, wifi, maint)
+    3 Deposit + refund terms
+    4 Room types & sharing (2/3/4-share prices)
+    5 Food (menu sample of week, veg/non-veg icons, "sabzi quality" rating)
+    6 Curfew timing (12 AM+ = green "Free bird", <10 PM = coral)
+    7 Guest policy
+    8 Bathroom attached? / AC? / Wifi speed (Mbps, not just "Yes")
+    9 Distance to pinned college/office (min by cycle/metro/walk)
+    10 Owner rating + review count
+    11 Beware signals (from reviews: "deposit wapas late", "paani issue")
+- Row win-markers: tiny lime check on the winning cell per row.
+- Under table: sticky bar [Share Card] [Open Winner] [Remove PG (x icon)].
+- Stay-duration toggle (3/6/12 mo) sits above table — recompute live.
+
+AC F3:
+- Compare works with 2 or 3 PGs; adding a 4th politely replaces oldest with
+  a toast "3 max — pehle wala hata diya."
+- Cheapest column auto-crowned; ties handled (both crowned, no error).
+- Desktop >= 1024px: 3 columns side-by-side without scroll.
+- Share Card generates a downloadable/shareable PNG (canvas render).
+
+8.4 F4 — PG DETAIL SCREEN
+- Hero: photo gallery (swipeable), price header with true-cost chip,
+  "Kaise calculate?" link.
+- Sections: Rooms & Sharing | Food (weekly menu accordion) | Rules
+  (curfew, guests, notice period, overnight policy) | Amenities grid |
+  Reviews (peer photos first) | Location (static map preview + distance
+  chips) | Owner card (name, response time, languages).
+- Sticky bottom bar: [WhatsApp] [Call] [Shortlist] [Add to Compare].
+
+AC F4:
+- All sections collapsible; default open = Rooms, Food, Rules.
+- WhatsApp deep link works with prefilled text (see FLOW B).
+- No dead links, no placeholder buttons.
+
+8.5 F5 — FILTERS + SEARCH
+- Filter sheet (bottom sheet): budget, gender, food type, sharing type,
+  curfew max time, amenities multi-select, distance radius, stay duration.
+- Search: area/college/office autocomplete against a small places.json.
+- "Vibe" tags Phase 2 (see 9.5).
+
+AC F5:
+- Filters combine (AND within category, OR across); count badge updates live.
+- Active filters visible as removable chips above results.
+
+8.6 PHASE 1 DEFINITION OF DONE
+[ ] 5 screens ship: Home, Compare, Detail, Filters, (simple) About.
+[ ] 24-30 mock PGs across 3 cities with realistic data (all fields filled).
+[ ] Cost engine unit-tested. Compare crown logic unit-tested.
+[ ] Dark mode only. Fonts loaded. Icons consistent (one icon set only).
+[ ] Works on iPhone SE (375px) to desktop 1440px, no horizontal overflow
+    except intentional compare-table scroll.
+[ ] Lighthouse mobile >= 85 performance, >= 90 accessibility.
+[ ] README updated: how to run, data shape, phase roadmap checklist.
+
+
+================================================================================
+9) FEATURE SET — PHASE 2 : WOW (WEEKS 4-6) — "THE VIBE + TRUST LAYER"
+================================================================================
+PHASE GOAL: Add the features that make Gen Z say "bhai ye toh alag level hai":
+trust signals, food transparency, alerts, signup, sharing loop, light mode.
+
+9.1 F6 — REEL-STYLE PG TOURS
+- Each listing can have 15-30s vertical video clips (owner or peer uploaded).
+  Detail screen: "Tour dekho" — full-screen vertical player, snap-scroll
+  between clips, mute-by-default with tap-to-unmute (Gen Z default).
+- Discovery cards show a tiny play badge when a tour exists.
+- Mock: ship 6 listings with sample clips (public sample videos).
+
+AC F6: plays without app jank; auto-advance on scroll end; data-saver mode
+  (low-data toggle in settings) loads first frame only until tapped.
+
+9.2 F7 — SIGNUP + SHORTLIST SYNC (first real accounts)
+- Signup: phone OTP ONLY (mock OTP in Phase 2: any 4-digit works, "1234".
+  Real SMS provider = Phase 3). Google one-tap secondary.
+- Login gate: ONLY on shortlist-save, price-alert set, or review-post.
+- Shortlist syncs to localStorage-first then merges on login.
+
+AC F7: guest can do 100% of discovery/compare without an account; the signup
+modal copy explains WHY: "Shortlist save karne ke liye — spam nahi aayega,
+promise." Skippable with a visible "Baad mein" ghost button.
+
+9.3 F8 — PRICE ALERTS
+- On any PG (or filter set): "Price drop pe batao" toggle.
+- Mock implementation: if true cost drops below alert price, show in-app
+  notification + badge on bell icon. (Real push/email = Phase 3.)
+
+AC F8: alert creation <= 2 taps from detail or compare; alerts list screen
+with mute/delete; badge count accurate.
+
+9.4 F9 — REVIEWS THAT GEN Z TRUSTS
+- Review card: peer photos FIRST, then text, then structured ratings:
+  Food, Cleanliness, Owner behaviour, Deposit fairness (4 sliders 1-5).
+- Review posting requires signup + 2-tap flow: rating sliders + text + photos.
+- Every review tag auto-detected chips: "deposit wapas mila", "wifi strong",
+  "khana average", "curfew strict".
+- BEWARE METER: listing-level coral banner if >= 2 recent reviews mention
+  deposit/notice issues. Auto-generated, neutral tone, evidence-linked.
+
+AC F9: review post works end-to-end (mock storage); beware banner logic
+unit-tested; fake-review throttle: max 1 review per listing per user.
+
+9.5 F10 — VIBE TAGS + SMART SEARCH
+- Listings carry vibe tags: [Chill] [Grinder] [Silent Study] [Sociable]
+  [Night Owl Friendly] [Foodie Haven]. Tags come from review keyword mining
+  (simple keyword counts, not AI yet) + owner input, shown with counts.
+- Smart search box accepts natural phrases: "girls pg veg food 8k near
+  Christ University" -> parses to filters (regex/keyword map, no LLM needed
+  in Phase 2; optional LLM polish in Phase 3).
+
+AC F10: top 8 keyword patterns parse correctly; unparseable queries fall
+back to fuzzy area search with a helpful toast.
+
+9.6 F11 — WHATSAPP FIRST-CLASS CONTACT
+- All contact buttons open WhatsApp deep links with prefilled, personalised
+  messages; auto-append "via CompareStay".
+- Track contact events locally (for M4 metric).
+
+AC F11: works on mobile AND desktop (wa.me links); copy-to-clipboard fallback.
+
+9.7 F12 — LIGHT MODE + SETTINGS
+- Theme toggle (dark default), Hinglish/English copy toggle (all strings via
+  one i18n dictionary file), text-size control, low-data mode toggle.
+
+AC F12: zero hardcoded strings left in components; both languages complete
+for Phase 1+2 screens; contrast verified in light mode.
+
+9.8 PHASE 2 DEFINITION OF DONE
+[ ] 8 new/updated features above shipped and demo-able.
+[ ] Signup + shortlist + alerts + reviews all persist (localStorage or mock API).
+[ ] Share-card PNG improved: includes food row + vibe tags + QR to listing.
+[ ] Analytics events instrumented: M1-M6 (simple console/local tracker or
+    lightweight provider), dashboard README section.
+[ ] Both themes + both languages pass visual QA on 375px and 1440px.
+
+
+================================================================================
+10) FEATURE SET — PHASE 3 : SCALE (WEEKS 7-10) — "THE REAL APP"
+================================================================================
+PHASE GOAL: Replace mocks with a real backend, add AI matchmaking, roommate
+finder, PWA install, and moderation. This is when CompareStay becomes a product.
+
+10.1 F13 — BACKEND + REAL DATA PIPELINE
+- Backend: Supabase (Postgres + Auth + Storage + RLS) or Firebase (pick one).
+- Tables: users, listings, listing_media, reviews, alerts, shortlists,
+  contact_events, cities, colleges.
+- Listing ingestion: admin-lite dashboard (simple form + bulk JSON upload +
+  image URLs), owner self-serve "Add my PG" flow (moderated).
+- Verification tier: ["Unverified" -> "Photo Verified" -> "Docs Verified"].
+  Verified badge logic documented; abuse = instant takedown path.
+
+AC F13: CRUD flows via RLS-secured tables; seed script imports mock data 1:1;
+admin can publish/unpublish; all Phase 1-2 features work on real data.
+
+10.2 F14 — AI GENIE (matchmaker chat)
+- Chat drawer: user types/budget/goals conversationally; Genie answers with
+  2-3 PG picks + why (cost math, food fit, rules fit) — explainability first.
+- Use a hosted LLM API behind a thin route; guardrails: never invent listings,
+  always ground on database rows; show "data as of" date.
+- Fallback: no-API mode = keyword matcher (Phase 2 smart search upgraded).
+
+AC F14: grounded answers (every recommendation maps to a real listing id);
+refusal path for out-of-scope asks; latency < 4s; streaming responses.
+
+10.3 F15 — ROOMMATE FINDER (safe version)
+- Post roommate-matching profile: age range, city, budget, gender preference,
+  habits chips (early riser/night owl, veg/cook, study/sociable), college.
+- Browse profiles with blur + "request intro" (consent-based reveal).
+- Safety: report/block, no phone numbers until both users accept intro.
+
+AC F15: consent flow enforced server-side; report action hides profile
+pending review; privacy settings testable.
+
+10.4 F16 — PWA + OFFLINE BASICS
+- Installable PWA (manifest, icons, splash), offline cache for shortlisted
+  PGs + compare last state, "reconnect" banners.
+
+AC F16: Lighthouse PWA checks pass; shortlist viewable offline; graceful
+stale-data timestamps ("2 din pehle ka data").
+
+10.5 F17 — TRUST & MODERATION KIT
+- Listing claim flow for owners (OTP to listed number), review moderation
+  queue with keyword + rate limits, takedown with reason + appeal link.
+
+AC F17: moderation dashboard functional; audit log table for takedowns.
+
+10.6 F18 — CITY EXPANSION + GROWTH LOOP
+- Referral: share compare card -> friend installs -> both get "first month
+  alert pro" (cosmetic perk; no cash until economics proven).
+- City leaderboard SEO pages: "Best PGs near <College> under 10k" —
+  server-rendered from real data, schema.org markup (static prerender).
+
+AC F18: 3 new cities onboarded via admin without code changes; SEO pages
+prerendered with correct metadata.
+
+10.7 PHASE 3 DEFINITION OF DONE
+[ ] Real backend + auth + uploads live in staging.
+[ ] AI Genie grounded + fallback mode.
+[ ] Roommate finder consent flow audited.
+[ ] PWA installable; offline shortlist works.
+[ ] Security checklist done (RLS on all tables, rate limits, input validation).
+[ ] 50+ real-ish listings across 6 cities; analytics dashboards live.
+
+
+================================================================================
+11) UI/UX SPEC — SCREEN-BY-SCREEN BLUEPRINT
+================================================================================
+S1. HOME / DISCOVERY
+    Layout (top->bottom): [Safe area] [CompareStay wordmark + city chip]
+    [Budget slider w/ live bubble] [Filter chips row] [PG swipe stack ~62vh]
+    [Action row: Pass | Shortlist | Compare+] [Compare tray pill] [Bottom nav
+    (Phase 2): Discover | Compare | Shortlist | Alerts | Profile]
+    Empty stack state: illustration + "Bas yahi PG tha? Filter thoda loose
+    karo" + [Reset filters] ghost.
+S2. COMPARE
+    Header: "3 PGs. 1 Winner. Chal compare karte hain."
+    Stay-duration segmented control [3|6|12 mo] + [Share Card] icon button.
+    Table (horizontal scroll, frozen first column of row labels).
+    Sticky bottom: [Open Winner] [WhatsApp Winner].
+S3. DETAIL
+    Full-bleed gallery (swipe), back glass button, share glass button,
+    price chip pinned over gallery bottom-left.
+    Content sections as accordions. Sticky glass bottom bar with 3 CTAs.
+S4. FILTERS (bottom sheet, 3 groups max visible, expandable)
+S5. SHORTLIST (list of saved cards, drag to reorder, compare-select checkboxes)
+S6. ALERTS (bell screen: price drops feed + mute toggles)
+S7. PROFILE (guest -> minimal: theme, language, shortlist count; logged-in:
+    saved, alerts, my reviews, sign out)
+S8. ONBOARDING = NONE. First-run is a 3-card tooltip carousel over Home
+    (skippable, never shown again). Gen Z reads tooltips only if they're funny.
+
+MICRO-STATE MATRIX (design every one):
+- Loading (skeleton) | Empty (illustration) | Zero-results | Error+retry
+| Offline | Reduced-motion | First-run tooltip | Success confetti | Gated
+(login required, with skip) | Deleted/undo toast.
+
+
+================================================================================
+12) TECH STACK (RECOMMENDED — COPILOT: FOLLOW THIS)
+================================================================================
+- Framework : NONE. Flat vanilla JS (ES2020, no transpile, no npm). Clean
+  module-ish code, only allowed globals: PG_DATA (data.js) + APP (app.js).
+  No SSR needed until Phase 3 SEO (then add prerender or re-evaluate).
+- Styling   : ONE styles.css; CSS custom properties for theme tokens
+  (Section 6.1); mobile-first media queries.
+- Motion    : CSS transitions/keyframes + rAF helpers; spring-approx curves;
+  confetti = tiny JS particle spawner (transform/opacity only).
+- Icons     : emoji (dataset already emoji-first) + a few inline SVGs.
+- State     : plain JS object + localStorage persistence (compare tray,
+  last city, last college).
+- Forms     : native inputs + minimal validation helpers. No libraries.
+- Charts    : none needed (compare table IS the visualization).
+- Fonts     : Google Fonts <link> — Sora + Inter, display=swap.
+- Data      : Phase 1-2 = data.js object + localStorage. Phase 3 = Supabase.
+- Testing   : `node --check app.js data.js` for syntax + manual QA of the 3
+  core flows (A, B, C) on a real phone. Playwright smoke optional, Phase 3.
+- Deploy    : any static host (Vercel/Netlify/GitHub Pages) — the folder
+  deploys AS-IS, no build output.
+- Analytics : lightweight custom event tracker (M1-M6) -> console + table;
+  swap to real provider in Phase 3.
+RULE: no frameworks, no component libraries, no CDN JS dependencies in
+Phase 1 — everything custom, on-brand, and dependency-free.
+
+
+================================================================================
+13) DATA MODEL (Canonical shape — keep EXACTLY this schema)
+NOTE: In the flat stack, data.js uses compact keys (n,a,c,lat,lng,p,g,r,f,am,
+hot). app.js MUST include a mapper that expands these into this canonical
+shape, so all product logic reads canonical fields only.
+================================================================================
+PG {
+  id: string
+  name: string
+  city: string                      // "Bengaluru"
+  area: string                      // "Koramangala 5th Block"
+  coords: { lat: number, lng: number }
+  near_places: [{ name: string, distance_km: number }]   // colleges/offices
+  gender: "boys" | "girls" | "co-ed"
+  photos: string[]                  // 4-8 urls; first = card hero
+  tour_video?: string               // Phase 2 reel
+  cost {
+    rent_base: number               // per month, cheapest room tier
+    food_charge: number             // 0 if included
+    electricity: { mode: "included"|"per-unit"|"flat", rate?: number,
+                   avg_units?: number, flat_amount?: number }
+    wifi: number
+    laundry: number
+    maintenance: number
+    deposit: number
+    notice_period_days: number
+  }
+  rooms: [{ type: "1"|"2"|"3"|"4"-sharing, rent: number, attached_bath: bool,
+            ac: bool, size_sqft: number }]
+  food {
+    type: "veg" | "non-veg" | "both" | "jain"
+    menu_sample: [{ day: string, lunch: string, dinner: string }]
+    rating: number                  // 1-5, from reviews
+  }
+  rules {
+    curfew: string                  // "23:30" or "none"
+    guests: "allowed" | "day-only" | "not-allowed"
+    overnight_guests: bool
+    cooking_allowed: bool
+    opposite_gender_visits: "yes"|"no"|"common-area"
+  }
+  amenities: string[]               // wifi, washing_machine, geyser, ...
+  wifi_speed_mbps: number
+  vibe_tags: string[]               // Phase 2
+  owner { name, response_time_hours, languages: string[], whatsapp: string,
+          call: string }
+  ratings { owner: number, cleanliness: number, deposit_fairness: number }
+  review_count: number
+  reviews: [{ id, user, date, photos: string[], text,
+              ratings { food, cleanliness, owner, deposit_fairness },
+              tags: string[] }]
+  verified: "unverified" | "photo" | "docs"      // badge tier
+}
+
+DERIVED (computed, never stored):
+- true_monthly_cost(stay_months) per F2 formula.
+- value_score = quality_points / true_monthly_cost  -> drives BEST VALUE crown.
+  quality_points = weighted sum (food rating .3, owner rating .25,
+  cleanliness .2, deposit fairness .15, wifi score .1 — capped, documented).
+
+
+================================================================================
+14) NON-FUNCTIONAL REQUIREMENTS
+================================================================================
+- Performance: FCP < 1.5s on mid-range Android over 4G; images lazy +
+  AVIF/WebP with tiny blur placeholders.
+- Privacy: no location permission needed in Phase 1-2 (manual area pick);
+  shortlist/alerts stored client-side until Phase 3 accounts.
+- Security: Phase 3 — RLS everywhere, OTP rate limits, no PII in logs.
+- Reliability: cost engine failures must never show a wrong price; fail to
+  "rent + incomplete info" state.
+- SEO (Phase 3): prerender city/college pages, proper meta + schema.org.
+- i18n-ready from day 1 (string dictionary), even if only 2 languages.
+- Analytics events: page_view, filter_applied, swipe_right, compare_add,
+  compare_share, contact_tap, signup_done, alert_set, review_posted.
+
+
+================================================================================
+15) BUILD PLAN FOR COPILOT — PHASE BY PHASE CHECKLIST
+================================================================================
+HOW: Give Copilot ONE phase section at a time. Ask it to restate the AC list
+before coding, then build, then self-check each AC. Keep phases shippable.
+
+PHASE 1 (MVP) TASK LIST — do in this order:
+  T1  Flat scaffold: styles.css (ALL theme tokens, base components, iOS-feel
+      motion kit: spring transitions, glass bottom bars, safe-area insets,
+      tap-highlight off, momentum scroll, haptics helper) + app.js core
+      (screen router, state, storage, toast, confetti, haptics).
+  T2  Data: pgs.json (24-30 listings, schema Section 13) + types + loader.
+  T3  Cost engine module + unit tests (F2) — build this BEFORE UI.
+  T4  Zustand stores: filters, shortlist, compare (persist to localStorage).
+  T5  Home/discovery screen: city chips, budget slider, filter chips (F1).
+  T6  Swipe stack card + gestures + confetti shortlist + pass animation.
+  T7  Compare tray pill + compare screen table (F3) + crown logic + tests.
+  T8  Detail screen with accordions + sticky bar + WhatsApp deep link (F4).
+  T9  Filter bottom sheet + search autocomplete (F5).
+  T10 Empty/error/offline states + skeletons + reduced-motion support.
+  T11 Lighthouse pass (>=85 mobile perf, >=90 a11y) + responsive QA.
+  T12 README + PHASES.md checklist updated; deploy preview.
+  EXIT CRITERIA: A friend can complete FLOW A and FLOW B on your phone.
+
+PHASE 2 (WOW) TASK LIST:
+  T13 i18n dictionary + Hinglish/English toggle + light mode tokens.
+  T14 Reel tours player (F6) + data-saver mode.
+  T15 Signup (mock OTP) + shortlist sync + auth gate pattern (F7).
+  T16 Price alerts (in-app) + bell screen (F8).
+  T17 Reviews: post + structured ratings + beware meter (F9).
+  T18 Vibe tags + smart search keyword parser (F10).
+  T19 WhatsApp contact polish + contact tracking (F11).
+  T20 Share-card PNG v2 (food row, vibe tags, QR) + share events.
+  T21 Analytics events M1-M6 + dashboard README.
+  EXIT CRITERIA: FLOW C (share) demo-able; signup gate respects guest mode.
+
+PHASE 3 (SCALE) TASK LIST:
+  T22 Supabase schema + RLS + seed from pgs.json (F13).
+  T23 Auth: real OTP + Google; migrate localStorage data on first login.
+  T24 Admin-lite listing dashboard + owner claim flow (F17 partially).
+  T25 AI Genie chat with grounding + fallback matcher (F14).
+  T26 Roommate finder consent flow (F15).
+  T27 PWA manifest + offline shortlist cache (F16).
+  T28 Moderation queue + takedown audit (F17).
+  T29 SEO city/college pages + referral share loop (F18).
+  T30 Security review checklist + load-test compare screen with 500 listings.
+  EXIT CRITERIA: Real-data pilot in ONE city with 30+ live listings.
+
+ESTIMATE (1 builder + Copilot):
+  Phase 1 ~ 2-3 weeks | Phase 2 ~ 2 weeks | Phase 3 ~ 3-4 weeks.
+
+
+================================================================================
+16) EDGE CASES & PRODUCT RULES (Copilot: handle ALL of these)
+================================================================================
+E1. Listing missing food_charge -> treat as included, show tag "info kam".
+E2. Two PGs tie on true cost -> both crowned; compare header says "Dono
+    winner — decide food dekh ke."
+E3. Deposit = 0 -> lime "Zero Deposit" badge (rare, valuable).
+E4. Curfew "none" -> filter chip "No Curfew" matches; display "Free bird".
+E5. Very cheap PG (< 5k) with bad deposit fairness (< 3) -> card shows coral
+    "Sasta but check deposit reviews" hint. Honesty > clicks.
+E6. User removes a PG from compare while on compare screen -> table updates
+    instantly; with 1 PG left, compare screen offers "Add another PG" state.
+E7. Offline -> cached stack + banner "Offline ho — saved data dikh raha hai".
+E8. WhatsApp link fails (desktop, no WA) -> clipboard fallback with toast.
+E9. Alert price equals current price -> don't fire alert (only DROPS).
+E10. Stay-duration change mid-compare -> recompute + move crown if flipped,
+     with a subtle toast "12 mo pehle wala ab winner hai."
+E11. Duplicate shortlist -> no-op with gentle bounce (no error).
+E12. localStorage disabled/private mode -> app still browsable; shortlist
+     warning once: "Refresh pe shortlist ud sakta hai."
+E13. Review with 5 stars, no text -> allowed, but prompt once for 1-line.
+E14. Owner number invalid/missing -> hide WhatsApp, show "Number update ho
+     raha hai" + report link.
+
+
+================================================================================
+17) OUT OF SCOPE (FOR NOW — DO NOT BUILD IN PHASES 1-3)
+================================================================================
+- Online rent payments / escrow / booking deposits.
+- E-sign agreements or legal templates.
+- Broker chat / agent marketplace.
+- Native iOS/Android builds (PWA wrapper is the Phase 3 path).
+- Hindi full-localisation beyond Hinglish copy toggle.
+- AI photo enhancement of listings (trust risk).
+Revisit: post-pilot, if owners demand booking flows.
+
+
+================================================================================
+18) GLOSSARY
+================================================================================
+PG          : Paying Guest accommodation — room + food + utilities, monthly.
+True Cost   : Full expected monthly outflow incl. food, electricity, wifi,
+              laundry, maintenance + deposit amortised over stay duration.
+Crown       : "BEST VALUE" badge on the highest value_score PG in compare.
+Beware Meter: Coral trust banner auto-generated from negative review themes.
+Vibe Tags   : Community-derived personality labels for a PG.
+Reel Tour   : Vertical 15-30s room tour video in a snap-scroll player.
+Compare Tray: Floating pill collecting up to 3 PGs for comparison.
+Genie       : AI matchmaker assistant grounded on listing data (Phase 3).
+
+
+================================================================================
+FINAL NOTE (PM TO BUILDER)
+================================================================================
+Build the COST ENGINE and COMPARE SCREEN like they are the whole company,
+because they are. Everything else is packaging. Ship Phase 1 fast, keep it
+gorgeous and honest — a Gen Z user should feel "ye app mujhse jhooth nahi
+bolti" within 30 seconds. That feeling is the product.
+================================================================================

@@ -1,0 +1,52 @@
+================================================================================
+HANDOVER NOTE — FOR ANY AI CODING AGENT JOINING THIS PROJECT
+(Read this BEFORE touching any file. 2 minutes. Please.)
+================================================================================
+
+CURRENT STATE: Phase 1 (MVP) is COMPLETE and WORKING.
+  - City -> College -> PG flow works
+  - Compare tray (max 3) + compare sheet with BEST VALUE crown works
+  - Detail sheet + WhatsApp share + confetti + haptics + localStorage works
+  - Verified: node --check passed on app.js + data.js, CSS braces balanced
+
+FILE MAP (who owns what):
+  PRD_CompareStay.txt  -> Product brain. Phases, features, acceptance criteria.
+                        ALWAYS read the relevant Phase section before coding.
+  DESIGN_DNA.md      -> Permanent design rules (colors, motion, iOS-feel).
+                        NEVER break these rules for convenience.
+  HANDOVER.txt       -> This file. Update the CURRENT STATE line when you ship.
+  index.html         -> App shell. Structure is intentional. Small changes only.
+  styles.css         -> ALL styling. One stylesheet, CSS custom properties.
+  app.js             -> ALL logic. Screen router, state, storage, sheets.
+  data.js            -> Dataset ONLY (compact keys: n,a,c,p,g,r,f,am,hot).
+                        DO NOT change its schema without updating the mapper
+                        in app.js (expandPG function).
+
+RULES FOR YOU (the new agent):
+  1. BUILD ON TOP, do not rewrite from scratch. Reuse existing patterns.
+  2. Follow PHASE order from PRD_CompareStay.txt (Section 15 = task list T1-T30).
+  3. Next up = Phase 2 (Section 9): reel tours, signup mock, price alerts,
+     reviews + beware meter, vibe tags, WhatsApp polish, light mode, i18n.
+  4. Keep the Gen Z tone in ALL copy (Hinglish, fun, honest). See PRD 6.4.
+  5. Mobile-first (390px). 60fps: transform/opacity animations only.
+  6. NO frameworks, NO npm, NO CDN libraries. Flat files only (PRD 8.0/12).
+  7. After your changes: run `node --check app.js data.js` and open
+     index.html to verify. Zero console errors required.
+  8. When you finish a phase/task, update HANDOVER.txt CURRENT STATE.
+
+VERSION CONTROL:
+  - This folder is its own git repo (init'd 14 Nov 2026).
+  - Before you start editing: `git add -A && git commit -m "checkpoint"`
+  - After your work: commit with a clear message.
+  - To see what changed: `git diff` / `git log --oneline`
+  - Emergency restore: `git checkout -- <file>` or restore from
+    sibling folder ../comparePG-backup-20261114/ (full manual snapshot).
+
+WHAT NOT TO DO:
+  X Do not delete PRD_CompareStay.txt or DESIGN_DNA.md.
+  X Do not replace flat stack with React/Next.js without owner's approval.
+  X Do not remove working features to "simplify".
+  X Do not commit secrets, real phone numbers, or paid API keys.
+
+OWNER CONTACT: Ankit. App idea owner — ask, don't assume, when in doubt.
+================================================================================
