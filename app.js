@@ -587,6 +587,14 @@ const college = city?.colleges.find((c) => c.n === 'Alliance University');
 const state = { screen: 'pgs', city, college, userLoc: null, filters: { g: 'any', p: 0, food: false }, sort: 'near' };
 const compare = new Set();
 const cache = new Map(); // pgId -> pg(+km) context
+
+/* ================= compare sheet state ================= */
+let compareSheetOpen = false;
+let compareSheetTab = 'summary';
+let compareSheetPriority = 'budget';
+let compareSheetShowDiff = false;
+let compareSheetImportance = { price: 5, distance: 5, rating: 5, amenities: 5 };
+let compareSheetLastFocus = null;
 let saved = new Set();
 try { saved = new Set(JSON.parse(localStorage.getItem('cpg-saves') || '[]')); } catch (e) {}
 
@@ -857,7 +865,7 @@ function render(screen) {
   });
   updateSteps();
   document.querySelector('.topbar').classList.toggle('no-steps', screen === 'lang' || screen === 'login');
-  if (screen !== 'pgs') $('cmp-tray').classList.remove('show');
+  if (screen !== 'pgs') { $('cmp-tray').classList.remove('show'); closeCompareSheet(); }
   syncTopbar();
 }
 
@@ -1264,13 +1272,6 @@ function renderPGs() {
   if (state.sort === 'cheap') bits.push(T('cheapestFirst'));
   else if (state.sort === 'rated') bits.push(T('topFirst'));
 
-  const cmpBarHtml = compare.size > 0 ? `
-    <div class="cmp-floating-bar">
-      <span>${T('cmpBar', { n: compare.size })}</span>
-      <button class="btn primary" data-act="docmp" ${compare.size < 2 ? 'disabled' : ''}>${T('cmpFaceoff')}</button>
-      <button class="btn ghost" data-act="clearcmp">${T('cmpClear')}</button>
-    </div>` : '';
-
   $('screen-pgs').innerHTML = `
     <div class="screenhead">
       <div>
@@ -1284,23 +1285,12 @@ function renderPGs() {
     ${near.length ? buildAI(ai) : ''}
     ${featHtml}
     <p class="rescount">${bits.join(' · ')}</p>
-    <div class="pg-list-shade"><div class="list">${listHtml}${skeletonHtml}</div></div>
-    ${cmpBarHtml}`;
+    <div class="pg-list-shade"><div class="list">${listHtml}${skeletonHtml}</div></div>`;
   renderTray();
 }
 
 function renderTray() {
-  const tray = $('cmp-tray');
-  if (!compare.size) { tray.classList.remove('show'); return; }
-  const items = [...compare].map((id) => {
-    const p = pgById(id);
-    return `<span class="tchip" data-act="uncmp" data-id="${id}">${p.n.split(' ')[0]} ✕</span>`;
-  });
-  tray.innerHTML = `
-    <div class="traychips">${items.join('')}</div>
-    <button class="btn ghost" data-act="clearcmp">${T('clearBtn')}</button>
-    <button class="btn primary" data-act="docmp" ${compare.size < 2 ? 'disabled' : ''}>${T('faceoffBtn')} (${compare.size}/${CMP_MAX})</button>`;
-  tray.classList.add('show');
+  renderCompareBar();
 }
 
 /* ================= modal ================= */
@@ -1429,6 +1419,331 @@ function openCompare() {
     </div>`);
 }
 
+/* ================= compare sheet (overlay on same screen) ================= */
+
+function getComparePGs() {
+  return [...compare].map((id) => {
+    const p = cache.get(id) || pgById(id);
+    return compareUtils.extractPG(p);
+  });
+}
+
+function openCompareSheet() {
+  if (compare.size < 2) return;
+  compareSheetLastFocus = document.activeElement;
+  compareSheetOpen = true;
+  compareSheetTab = 'summary';
+  compareSheetPriority = 'budget';
+  renderCompareSheet();
+  const root = $('cmp-sheet-root');
+  const backdrop = root.querySelector('.cmp-backdrop');
+  const sheet = root.querySelector('.cmp-sheet');
+  if (backdrop) backdrop.classList.add('show');
+  if (sheet) sheet.classList.add('show');
+  document.body.style.overflow = 'hidden';
+  // Focus first tab after render
+  setTimeout(() => {
+    const firstTab = root.querySelector('[role="tab"]');
+    if (firstTab) firstTab.focus();
+  }, 50);
+}
+
+function closeCompareSheet() {
+  compareSheetOpen = false;
+  const root = $('cmp-sheet-root');
+  const backdrop = root.querySelector('.cmp-backdrop');
+  const sheet = root.querySelector('.cmp-sheet');
+  if (backdrop) backdrop.classList.remove('show');
+  if (sheet) sheet.classList.remove('show');
+  document.body.style.overflow = '';
+  // Clear DOM after transition so re-renders don't bring the sheet back
+  setTimeout(() => {
+    if (!compareSheetOpen) root.innerHTML = '';
+    try { if (compareSheetLastFocus) compareSheetLastFocus.focus(); } catch (e) {}
+    compareSheetLastFocus = null;
+  }, 400);
+}
+
+function toggleCompareSheetTab(tab) {
+  compareSheetTab = tab;
+  renderCompareSheet();
+}
+
+function toggleCompareSheetPriority(priority) {
+  compareSheetPriority = priority;
+  renderCompareSheet();
+}
+
+function toggleCompareSheetShowDiff() {
+  compareSheetShowDiff = !compareSheetShowDiff;
+  renderCompareSheet();
+}
+
+function updateCompareSheetImportance(metric, value) {
+  compareSheetImportance[metric] = value;
+  renderCompareSheet();
+}
+
+function removeFromSheet(id) {
+  compare.delete(id);
+  renderCompareBar();
+  updateCompareButtons();
+  if (compare.size < 2) {
+    closeCompareSheet();
+    return;
+  }
+  renderCompareSheet();
+}
+
+function renderCompareSheet() {
+  const pgs = getComparePGs();
+  const winners = compareUtils.categoryWinners(pgs);
+  const best = compareUtils.bestMatch(pgs, compareSheetPriority)[0];
+  const scores = compareUtils.metricScores(pgs);
+  const weighted = compareUtils.weightedTotal(pgs, compareSheetImportance);
+  const topPick = weighted[0];
+
+  const pgHeaders = pgs.map((pg) => `
+    <div class="cmp-sheet-pg">
+      ${pg.photo ? `<img src="${pg.photo}" alt="${pg.name}" class="cmp-sheet-pg-photo">` : `<div class="cmp-sheet-pg-initials">${pg.initials}</div>`}
+      <div class="cmp-sheet-pg-name">${pg.name}</div>
+      <button class="cmp-sheet-pg-remove" data-act="uncmp-sheet" data-id="${pg.id}" aria-label="Remove ${pg.name} from comparison">✕</button>
+    </div>`).join('');
+
+  const waButtons = pgs.map((pg) => {
+    const p = cache.get(pg.id) || pgById(pg.id);
+    return `<a href="${waLink(p)}" target="_blank" rel="noopener" class="cmp-wa-btn" aria-label="WhatsApp ${pg.name}">${T('waBtn')} ${pg.name}</a>`;
+  }).join('');
+
+  const tabs = ['summary', 'table', 'scores'].map((t) => {
+    const active = compareSheetTab === t;
+    const labels = { summary: 'Summary', table: 'Table', scores: 'Scores' };
+    return `<button role="tab" aria-selected="${active}" data-act="cmp-tab" data-tab="${t}" class="cmp-tab${active ? ' cmp-tab-active' : ''}">${labels[t]}</button>`;
+  }).join('');
+
+  let tabContent = '';
+  if (compareSheetTab === 'summary') tabContent = renderSummaryView(pgs, winners, best);
+  if (compareSheetTab === 'table') tabContent = renderTableView(pgs, winners);
+  if (compareSheetTab === 'scores') tabContent = renderScoresView(pgs, scores, weighted, topPick);
+
+  const root = $('cmp-sheet-root');
+  const showCls = compareSheetOpen ? 'show' : '';
+  root.innerHTML = `
+    <div class="cmp-backdrop ${showCls}" data-act="close-compare-sheet"></div>
+    <div class="cmp-sheet ${showCls}" role="dialog" aria-modal="true" aria-labelledby="cmp-sheet-title">
+      <div class="cmp-sheet-header">
+        <div class="cmp-drag-handle" role="separator" aria-label="Drag handle"></div>
+        <h2 id="cmp-sheet-title">Compare PGs</h2>
+        <button class="cmp-close" data-act="close-compare-sheet" aria-label="Close compare sheet">✕</button>
+      </div>
+      <div class="cmp-sheet-pg-headers">${pgHeaders}</div>
+      <div class="cmp-sheet-tabs" role="tablist" aria-label="Compare views">${tabs}</div>
+      <div class="cmp-sheet-scroll" id="cmp-sheet-scroll">${tabContent}</div>
+      <div class="cmp-sheet-whatsapp-bar">${waButtons}</div>
+    </div>`;
+
+  // Initialize sliders in scores view
+  if (compareSheetTab === 'scores') {
+    setTimeout(() => {
+      ['price', 'distance', 'rating', 'amenities'].forEach((m) => {
+        const el = document.getElementById(`cmp-slider-${m}`);
+        if (el) {
+          el.value = compareSheetImportance[m];
+          el.addEventListener('input', (e) => updateCompareSheetImportance(m, +e.target.value));
+        }
+      });
+    }, 0);
+  }
+
+  // Animate score bars when scores tab opens
+  if (compareSheetTab === 'scores') {
+    setTimeout(() => {
+      document.querySelectorAll('.cmp-score-bar-fill').forEach((el) => {
+        const w = el.dataset.w;
+        el.style.transform = `scaleX(${w})`;
+      });
+    }, 50);
+  }
+}
+
+function renderSummaryView(pgs, winners, best) {
+  const priorityLabels = { budget: 'Budget', distance: 'Distance', comfort: 'Comfort', food: 'Food' };
+  const priorityChips = ['budget', 'distance', 'comfort', 'food'].map((p) => {
+    const active = compareSheetPriority === p;
+    return `<button class="cmp-priority-chip${active ? ' cmp-priority-chip-active' : ''}" data-act="cmp-priority" data-priority="${p}">${priorityLabels[p]}</button>`;
+  }).join('');
+
+  // Build explanation line
+  let why = '';
+  if (best) {
+    const p = pgs.find((x) => x.id === best.id);
+    if (compareSheetPriority === 'budget') {
+      const priceInr = '₹' + (+p.price).toLocaleString('en-IN');
+      const dist = p.distance != null ? ` and ${p.distance < 1 ? Math.round(p.distance * 1000) + 'm' : p.distance.toFixed(1) + 'km'} away` : '';
+      why = `Cheapest at ${priceInr}${dist}.`;
+    } else if (compareSheetPriority === 'distance') {
+      const dist = p.distance != null ? (p.distance < 1 ? Math.round(p.distance * 1000) + 'm' : p.distance.toFixed(1) + 'km') : 'nearby';
+      why = `Closest at ${dist}.`;
+    } else if (compareSheetPriority === 'comfort') {
+      why = `Best amenities and comfort rating.`;
+    } else {
+      why = `Great food and amenities.`;
+    }
+  }
+
+  const verdicts = [
+    { key: 'price', label: 'Cheapest', value: winners.price && winners.price.length ? winners.price.join(' & ') : '—' },
+    { key: 'distance', label: 'Closest', value: winners.distance && winners.distance.length ? winners.distance.join(' & ') : '—' },
+    { key: 'rating', label: 'Best rated', value: winners.rating && winners.rating.length ? winners.rating.join(' & ') : '—' },
+    { key: 'amenities', label: 'Most amenities', value: winners.amenities && winners.amenities.length ? winners.amenities.join(' & ') : '—' },
+  ];
+
+  const verdictHtml = verdicts.map((v) => `
+    <div class="cmp-verdict-card">
+      <div class="cmp-verdict-label">${v.label}</div>
+      <div class="cmp-verdict-value">${v.value}</div>
+    </div>`).join('');
+
+  return `
+    <div class="cmp-summary">
+      <div class="cmp-priority-row">
+        <span class="cmp-priority-title">Priority</span>
+        <div class="cmp-priority-chips">${priorityChips}</div>
+      </div>
+      <div class="cmp-hero-card">
+        <div class="cmp-hero-badge">Best match for you</div>
+        <div class="cmp-hero-name">${best ? best.name : '—'}</div>
+        <div class="cmp-hero-why">${why}</div>
+      </div>
+      <div class="cmp-verdicts">${verdictHtml}</div>
+    </div>`;
+}
+
+function renderTableView(pgs, winners) {
+  const bestPrice = winners.price && winners.price.length ? winners.price : [];
+  const bestDist = winners.distance && winners.distance.length ? winners.distance : [];
+  const bestRating = winners.rating && winners.rating.length ? winners.rating : [];
+  const bestAmenities = winners.amenities && winners.amenities.length ? winners.amenities : [];
+
+  const inr = (n) => '₹' + (+n).toLocaleString('en-IN');
+
+  const rows = [];
+  // Section: Cost
+  rows.push({ type: 'section', label: 'Cost' });
+  rows.push({ type: 'data', label: 'Price per month', cells: pgs.map((p) => ({ value: p.price != null ? inr(p.price) : '—', best: bestPrice.includes(p.name) })) });
+  rows.push({ type: 'data', label: 'Sharing options', cells: pgs.map((p) => ({ value: '2/3-share', best: false })) });
+  rows.push({ type: 'data', label: 'Deposit', cells: pgs.map((p) => ({ value: p.deposit != null ? inr(p.deposit) : '—', best: false })) });
+
+  // Section: Location
+  rows.push({ type: 'section', label: 'Location' });
+  rows.push({ type: 'data', label: 'Distance & walk time', cells: pgs.map((p) => {
+    let v = '—';
+    if (p.distance != null) {
+      const dist = p.distance < 1 ? Math.round(p.distance * 1000) + 'm' : p.distance.toFixed(1) + 'km';
+      const min = Math.max(1, Math.round(p.distance * 12));
+      v = `${dist} · ${min} min walk`;
+    }
+    return { value: v, best: bestDist.includes(p.name) };
+  })});
+
+  // Section: Facilities
+  rows.push({ type: 'section', label: 'Facilities' });
+  rows.push({ type: 'data', label: 'Rating', cells: pgs.map((p) => ({ value: p.rating != null ? '⭐ ' + p.rating : '—', best: bestRating.includes(p.name) })) });
+  rows.push({ type: 'data', label: 'Gender', cells: pgs.map((p) => ({ value: p.gender === 'boys' ? 'Boys' : p.gender === 'girls' ? 'Girls' : 'Co-ed', best: false })) });
+  rows.push({ type: 'data', label: 'Food', cells: pgs.map((p) => ({ value: p.food || '—', best: false })) });
+  rows.push({ type: 'data', label: 'Amenities', cells: pgs.map((p) => ({ value: p.amenities != null ? p.amenities + ' 🎁' : '—', best: bestAmenities.includes(p.name) })) });
+
+  const showDiff = compareSheetShowDiff ?
+    `<button class="cmp-show-diff cmp-show-diff-active" data-act="cmp-show-diff">Show differences only ✓</button>` :
+    `<button class="cmp-show-diff" data-act="cmp-show-diff">Show differences only</button>`;
+
+  const headerCells = pgs.map((pg) => `
+    <th>
+      ${pg.photo ? `<img src="${pg.photo}" alt="${pg.name}" class="cmp-table-pg-photo">` : `<div class="cmp-table-pg-initials">${pg.initials}</div>`}
+      <span>${pg.name}</span>
+    </th>`).join('');
+
+  const bodyRows = rows.map((row) => {
+    if (row.type === 'section') {
+      return `<tr class="cmp-table-section"><td colspan="${pgs.length + 1}">${row.label}</td></tr>`;
+    }
+    const showRow = !compareSheetShowDiff || row.cells.some((c, i) => {
+      const vals = row.cells.map((c2) => c2.value);
+      return new Set(vals).size > 1;
+    });
+    if (!showRow) return '';
+    const cellsHtml = row.cells.map((c, i) => `
+      <td class="${c.best ? 'cmp-table-best' : ''}">
+        ${c.value}
+        ${c.best ? '<span class="cmp-table-best-badge">Best</span>' : ''}
+      </td>`).join('');
+    return `<tr><th class="cmp-table-label">${row.label}</th>${cellsHtml}</tr>`;
+  }).join('');
+
+  return `
+    <div class="cmp-table-wrap">
+      ${showDiff}
+      <table class="cmp-table">
+        <thead><tr><th></th>${headerCells}</tr></thead>
+        <tbody>${bodyRows}</tbody>
+      </table>
+    </div>`;
+}
+
+function renderScoresView(pgs, scores, weighted, topPick) {
+  const metricLabels = { price: 'Price', distance: 'Distance', rating: 'Rating', amenities: 'Amenities' };
+  const metricColors = { price: '#f97316', distance: '#10b981', rating: '#3b82f6', amenities: '#8b5cf6' };
+
+  const barHtml = scores.map((pg) => {
+    const bars = ['price', 'distance', 'rating', 'amenities'].map((m) => {
+      const s = pg.breakdown[m];
+      const w = s != null ? s / 10 : 0;
+      const color = metricColors[m];
+      return `
+        <div class="cmp-score-row">
+          <span class="cmp-score-metric">${metricLabels[m]}</span>
+          <div class="cmp-score-bar-track">
+            <div class="cmp-score-bar-fill" style="background: ${color}; transform: scaleX(0);" data-w="${w}"></div>
+          </div>
+          <span class="cmp-score-value">${s != null ? s.toFixed(1) : '—'}</span>
+        </div>`;
+    }).join('');
+    return `
+      <div class="cmp-score-card">
+        <div class="cmp-score-card-header" style="border-left: 4px solid ${metricColors.price}">
+          ${pg.name}
+        </div>
+        ${bars}
+      </div>`;
+  }).join('');
+
+  const sliders = ['price', 'distance', 'rating', 'amenities'].map((m) => `
+    <div class="cmp-slider-row">
+      <span class="cmp-slider-label">${metricLabels[m]}</span>
+      <input type="range" id="cmp-slider-${m}" min="0" max="10" value="${compareSheetImportance[m]}" class="cmp-slider" />
+      <span class="cmp-slider-value">${compareSheetImportance[m]}</span>
+    </div>`).join('');
+
+  return `
+    <div class="cmp-scores">
+      <div class="cmp-score-grid">${barHtml}</div>
+      <div class="cmp-caring">
+        <div class="cmp-caring-title">How much do you care?</div>
+        ${sliders}
+      </div>
+      <div class="cmp-totals">
+        ${weighted.map((w) => {
+          const isTop = w.id === topPick.id;
+          return `
+            <div class="cmp-total-row${isTop ? ' cmp-total-top' : ''}">
+              <span class="cmp-total-name">${w.name}${isTop ? ' 🏆' : ''}</span>
+              <span class="cmp-total-score">${w.total.toFixed(1)} / 10</span>
+            </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+}
+
 /* ================= actions ================= */
 function waOpen(id) {
   const p = cache.get(id) || pgById(id);
@@ -1442,10 +1757,64 @@ function toggleSave(id) {
   renderPGs();
 }
 function toggleCompare(id) {
+  const wasAdding = !compare.has(id) && compare.size < CMP_MAX;
   if (compare.has(id)) { compare.delete(id); }
   else if (compare.size >= CMP_MAX) return toast(T('cmpLimit'));
   else { compare.add(id); toast(T('cmpAdded')); }
-  renderPGs();
+  renderCompareBar();
+  updateCompareButtons();
+  /* Pop-out pulse when a PG is added to compare */
+  if (wasAdding) {
+    const tray = $('cmp-tray');
+    tray.classList.add('cmp-pulse');
+    setTimeout(() => tray.classList.remove('cmp-pulse'), 500);
+  }
+}
+
+/* Update the compare button on each card without re-rendering the whole list. */
+function updateCompareButtons() {
+  document.querySelectorAll('.cmp-btn').forEach((btn) => {
+    const id = +btn.dataset.id;
+    const inCmp = compare.has(id);
+    btn.classList.toggle('on', inCmp);
+    btn.textContent = inCmp ? T('cmpAdded') : T('compareBtn');
+  });
+}
+
+/* Render the floating compare bar (replaces old tray + inline bar). */
+function renderCompareBar() {
+  const tray = $('cmp-tray');
+  if (!compare.size) {
+    tray.classList.remove('show');
+    return;
+  }
+  const items = [...compare].map((id) => {
+    const p = cache.get(id) || pgById(id);
+    const initials = p.n.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+    const photo = p.pics && p.pics.length ? p.pics[0] : null;
+    return `
+      <span class="cmp-tchip" data-act="uncmp-bar" data-id="${id}">
+        ${photo ? `<img src="${photo}" alt="${p.n}" class="cmp-tchip-photo">` : `<span class="cmp-tchip-initials">${initials}</span>`}
+        <span class="cmp-tchip-label">${p.n}</span>
+        <span class="cmp-tchip-remove" data-act="uncmp-bar" data-id="${id}">✕</span>
+      </span>`;
+  }).join('');
+  const disabled = compare.size < 2;
+  tray.innerHTML = `
+    <div class="cmp-tray-inner">
+      <div class="cmp-tchip-list">${items}</div>
+      <div class="cmp-tray-info">
+        <span class="cmp-tray-count">${compare.size} selected</span>
+        ${disabled ? '<span class="cmp-tray-helper">Pick 1 more to compare</span>' : ''}
+      </div>
+      <div class="cmp-tray-actions">
+        <a href="#" class="cmp-tray-clear" data-act="clearcmp">${T('clearBtn')}</a>
+        <button class="btn primary cmp-tray-compare" data-act="docmp" ${disabled ? 'disabled' : ''}>
+          ${T('cmpFaceoff')} →
+        </button>
+      </div>
+    </div>`;
+  tray.classList.add('show');
 }
 
 /* ================= city search ================= */
@@ -1512,7 +1881,13 @@ document.addEventListener('click', (e) => {
     case 'uncmp-home': compare.delete(+el.dataset.id); renderHome(); break;
     case 'toggle-compare-home': toggleCompare(+el.dataset.id); renderHome(); break;
     case 'clearcmp': compare.clear(); renderPGs(); renderHome(); toast(T('cmpClearT')); break;
-    case 'docmp': if (compare.size >= 2) openCompare(); break;
+    case 'docmp': if (compare.size >= 2) openCompareSheet(); break;
+    case 'close-compare-sheet': closeCompareSheet(); break;
+    case 'uncmp-sheet': removeFromSheet(+el.dataset.id); break;
+    case 'uncmp-bar': compare.delete(+el.dataset.id); renderCompareBar(); updateCompareButtons(); break;
+    case 'cmp-tab': toggleCompareSheetTab(el.dataset.tab); break;
+    case 'cmp-priority': toggleCompareSheetPriority(el.dataset.priority); break;
+    case 'cmp-show-diff': toggleCompareSheetShowDiff(); break;
     case 'resetflt': state.filters = { g: 'any', p: 0, food: false }; state.sort = 'near'; renderPGs(); break;
     case 'set-ai': {
       try { localStorage.setItem('cpg-gender', el.dataset.g); } catch (er) {}
@@ -1567,21 +1942,47 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && e.target && e.target.id === 'city-input') cityGo();
   if (e.key === 'Enter' && e.target && e.target.id === 'login-ph') sendOtp();
   if (e.key === 'Enter' && e.target && e.target.id === 'chatbot-input') handleChatSend();
-  if (e.key === 'Escape') { closeModal(); closeChatbot(); }
+  if (e.key === 'Escape') { closeModal(); closeChatbot(); closeCompareSheet(); }
   if (e.key === 'Backspace' && e.target && e.target.classList && e.target.classList.contains('otpbox') && !e.target.value) {
     const prev = document.querySelector(`.otpbox[data-i="${+e.target.dataset.i - 1}"]`);
     if (prev) prev.focus();
   }
-  if (e.key === 'Escape') closeModal();
+  if (e.key === 'Escape') closeModal(); closeCompareSheet();
 });
 
-window.addEventListener('popstate', (e) => { closeModal(); applySnap(e.state); });
+window.addEventListener('popstate', (e) => { closeModal(); closeCompareSheet(); applySnap(e.state); });
 window.addEventListener('resize', syncTopbar);
 window.addEventListener('scroll', () => {
   const fb = document.querySelector('.filterbar');
   if (fb) fb.classList.toggle('scrolled', window.scrollY > 10);
 });
 try { document.fonts.ready.then(syncTopbar); } catch (e) {}
+
+/* ================= compare sheet swipe-to-close ================= */
+let cmpSheetTouchY = 0;
+const cmpSheetEl = () => document.querySelector('.cmp-sheet');
+document.addEventListener('touchstart', (e) => {
+  if (!compareSheetOpen) return;
+  const sheet = cmpSheetEl();
+  if (!sheet || !e.target.closest('.cmp-sheet-scroll')) return;
+  cmpSheetTouchY = e.touches[0].clientY;
+}, { passive: true });
+document.addEventListener('touchmove', (e) => {
+  if (!compareSheetOpen || !cmpSheetTouchY) return;
+  const sheet = cmpSheetEl();
+  if (!sheet) return;
+  const dy = e.touches[0].clientY - cmpSheetTouchY;
+  if (dy > 0) sheet.style.transform = `translateY(${Math.min(dy, 100)}px)`;
+}, { passive: true });
+document.addEventListener('touchend', (e) => {
+  if (!compareSheetOpen || !cmpSheetTouchY) return;
+  const sheet = cmpSheetEl();
+  if (!sheet) return;
+  const dy = e.changedTouches[0].clientY - cmpSheetTouchY;
+  cmpSheetTouchY = 0;
+  sheet.style.transform = '';
+  if (dy > 100) closeCompareSheet();
+}, { passive: true });
 
 /* ================= AI Chatbot — PG Dost ================= */
 let chatOpen = false;
@@ -1852,3 +2253,4 @@ applyChrome();
 state.screen = 'pgs';
 render(state.screen);
 try { history.replaceState(snap(), ''); } catch (e) {}
+
