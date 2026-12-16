@@ -29,7 +29,7 @@ const I18N = {
       how1t: 'Location on karo', how1s: 'Aas-paas ka nearest college auto-select 🎯',
       how2t: 'College chuno', how2s: 'City me saare colleges ek jagah',
       how3t: 'PG uthao', how3s: '3km radius, distance sorted + featured picks ✨',
-      how4t: 'Face-off karo', how4s: '3 PGs compare — best deal green me',
+      how4t: 'Compare Now karo', how4s: '3 PGs compare — best deal green me',
       liveNote: '🌍 Abhi live: <b>Mumbai · Pune · Delhi · Bengaluru · Hyderabad · Kota</b> — aur cities jaldi 🚀',
       foot: 'beta 0.1 · made with 💜 + ☕',
       colHint: 'Apna college tap karo 👇 uske 3km ke PGs laa denge',
@@ -46,7 +46,7 @@ const I18N = {
       resetBtn: 'Filters reset karo',
       mo: '/mo', cardSub: '3-share · 2-share {p}', fSub: '/mo · 3-share',
       compareBtn: '⚖️ Compare', addedBtn: '✓ Added', waBtn: 'WhatsApp 💬',
-      clearBtn: 'Clear', faceoffBtn: 'Face-off ⚖️', faceoffTitle: 'Face-off ⚖️',
+      clearBtn: 'Clear', faceoffBtn: 'Compare Now ⚖️', faceoffTitle: 'Compare Now ⚖️',
       faceoffHint: 'Green = us row me best deal 💪', enquire: '💬 enquire',
       rowArea: '🏘️ Area', row2s: '💸 2-share', row3s: '💰 3-share', rowSingle: '🛏️ Single',
       rowDist: '📍 Distance', rowRating: '⭐ Rating', rowGender: '👥 Gender', rowFood: '🍛 Food',
@@ -104,7 +104,7 @@ const I18N = {
       pgsCount: '{n} PGs',
       cmpSection: '⚖️ Compare PGs',
       cmpPick: 'Tap PGs to add (max 3)',
-      cmpFaceoff: 'Face-off ⚖️',
+      cmpFaceoff: 'Compare Now ⚖️',
       cmpClear: 'Clear all 🧹',
       cmpSelected: 'Selected',
       cmpNone: 'No PGs selected yet',
@@ -139,7 +139,7 @@ const I18N = {
       how1t: 'Turn on location', how1s: 'Nearest college auto-selected 🎯',
       how2t: 'Pick a college', how2s: 'All colleges of the city in one place',
       how3t: 'Grab a PG', how3s: '3km radius, distance sorted + featured picks ✨',
-      how4t: 'Face-off', how4s: 'Compare 3 PGs — best deal in green',
+      how4t: 'Compare Now', how4s: 'Compare 3 PGs — best deal in green',
       liveNote: '🌍 Live now: <b>Mumbai · Pune · Delhi · Bengaluru · Hyderabad · Kota</b> — more cities soon 🚀',
       foot: 'beta 0.1 · made with 💜 + ☕',
       colHint: 'Tap your college 👇 we’ll bring its 3km PGs',
@@ -156,7 +156,7 @@ const I18N = {
       resetBtn: 'Reset filters',
       mo: '/mo', cardSub: '3-share · 2-share {p}', fSub: '/mo · 3-share',
       compareBtn: '⚖️ Compare', addedBtn: '✓ Added', waBtn: 'WhatsApp 💬',
-      clearBtn: 'Clear', faceoffBtn: 'Face-off ⚖️', faceoffTitle: 'Face-off ⚖️',
+      clearBtn: 'Clear', faceoffBtn: 'Compare Now ⚖️', faceoffTitle: 'Compare Now ⚖️',
       faceoffHint: 'Green = best deal in that row 💪', enquire: '💬 enquire',
       rowArea: '🏘️ Area', row2s: '💸 2-share', row3s: '💰 3-share', rowSingle: '🛏️ Single',
       rowDist: '📍 Distance', rowRating: '⭐ Rating', rowGender: '👥 Gender', rowFood: '🍛 Food',
@@ -214,7 +214,7 @@ const I18N = {
       pgsCount: '{n} PGs',
       cmpSection: '⚖️ Compare PGs',
       cmpPick: 'Tap PGs to add (max 3)',
-      cmpFaceoff: 'Face-off ⚖️',
+      cmpFaceoff: 'Compare Now ⚖️',
       cmpClear: 'Clear all 🧹',
       cmpSelected: 'Selected',
       cmpNone: 'No PGs selected yet',
@@ -249,7 +249,7 @@ const I18N = {
       how1t: 'Location on ചെയ്യൂ', how1s: 'അടുത്തുള്ള college auto-select 🎯',
       how2t: 'College pick ചെയ്യൂ', how2s: 'City-ലെ എല്ലാ colleges ഒരിടത്ത്',
       how3t: 'PG എടുക്കൂ', how3s: '3km radius, distance sorted + featured ✨',
-      how4t: 'Face-off ⚖️', how4s: '3 PGs compare — best deal green-ിൽ',
+      how4t: 'Compare Now ⚖️', how4s: '3 PGs compare — best deal green-ിൽ',
       liveNote: '🌍 ഇപ്പോൾ live: <b>Mumbai · Pune · Delhi · Bengaluru · Hyderabad · Kota</b> — കൂടെ cities വരുന്നു 🚀',
       foot: 'beta 0.1 · made with 💜 + ☕',
       colHint: 'നിങ്ങളുടെ college tap ചെയ്യൂ 👇 അതിന്റെ 3km PGs കൊണ്ടുവരാം',
@@ -266,7 +266,7 @@ const I18N = {
       resetBtn: 'Filters reset ചെയ്യൂ',
       mo: '/mo', cardSub: '3-share · 2-share {p}', fSub: '/mo · 3-share',
       compareBtn: '⚖️ Compare', addedBtn: '✓ Added', waBtn: 'WhatsApp 💬',
-      clearBtn: 'Clear', faceoffBtn: 'Face-off ⚖️', faceoffTitle: 'Face-off ⚖️',
+      clearBtn: 'Clear', faceoffBtn: 'Compare Now ⚖️', faceoffTitle: 'Compare Now ⚖️',
       faceoffHint: 'Green = ആ row-ലെ best deal 💪', enquire: '💬 enquire',
       rowArea: '🏘️ Area', row2s: '💸 2-share', row3s: '💰 3-share', rowSingle: '🛏️ Single',
       rowDist: '📍 Distance', rowRating: '⭐ Rating', rowGender: '👥 Gender', rowFood: '🍛 Food',
@@ -324,7 +324,7 @@ const I18N = {
       pgsCount: '{n} PGs',
       cmpSection: '⚖️ Compare PGs',
       cmpPick: 'Tap PGs to add (max 3)',
-      cmpFaceoff: 'Face-off ⚖️',
+      cmpFaceoff: 'Compare Now ⚖️',
       cmpClear: 'Clear all 🧹',
       cmpSelected: 'Selected',
       cmpNone: 'No PGs selected yet',
@@ -359,7 +359,7 @@ const I18N = {
       how1t: 'Location on பண்ணுங்க', how1s: 'கிட்டத்துல்ல college auto-select 🎯',
       how2t: 'College select பண்ணுங்க', how2s: 'City-ல எல்லா colleges ஒரே இடத்துல',
       how3t: 'PG எடுத்துக்கோங்க', how3s: '3km radius, distance sorted + featured ✨',
-      how4t: 'Face-off ⚖️', how4s: '3 PGs compare — best deal green-ல',
+      how4t: 'Compare Now ⚖️', how4s: '3 PGs compare — best deal green-ல',
       liveNote: '🌍 இப்போ live: <b>Mumbai · Pune · Delhi · Bengaluru · Hyderabad · Kota</b> — இன்னும் cities வருது 🚀',
       foot: 'beta 0.1 · made with 💜 + ☕',
       colHint: 'உங்க college-ஐ tap பண்ணுங்க 👇 அதோட 3km PGs கொண்டு வருகிறோம்',
@@ -376,7 +376,7 @@ const I18N = {
       resetBtn: 'Filters reset பண்ணுங்க',
       mo: '/mo', cardSub: '3-share · 2-share {p}', fSub: '/mo · 3-share',
       compareBtn: '⚖️ Compare', addedBtn: '✓ Added', waBtn: 'WhatsApp 💬',
-      clearBtn: 'Clear', faceoffBtn: 'Face-off ⚖️', faceoffTitle: 'Face-off ⚖️',
+      clearBtn: 'Clear', faceoffBtn: 'Compare Now ⚖️', faceoffTitle: 'Compare Now ⚖️',
       faceoffHint: 'Green = அந்த row-ல best deal 💪', enquire: '💬 enquire',
       rowArea: '🏘️ Area', row2s: '💸 2-share', row3s: '💰 3-share', rowSingle: '🛏️ Single',
       rowDist: '📍 Distance', rowRating: '⭐ Rating', rowGender: '👥 Gender', rowFood: '🍛 Food',
@@ -434,7 +434,7 @@ const I18N = {
       pgsCount: '{n} PGs',
       cmpSection: '⚖️ Compare PGs',
       cmpPick: 'Tap PGs to add (max 3)',
-      cmpFaceoff: 'Face-off ⚖️',
+      cmpFaceoff: 'Compare Now ⚖️',
       cmpClear: 'Clear all 🧹',
       cmpSelected: 'Selected',
       cmpNone: 'No PGs selected yet',
@@ -469,7 +469,7 @@ const I18N = {
       how1t: 'Location on చెయ్యండి', how1s: 'దగ్గరి college auto-select 🎯',
       how2t: 'College select చెయ్యండి', how2s: 'City లోని అన్ని colleges ఒకే చోటు',
       how3t: 'PG తీసుకోండి', how3s: '3km radius, distance sorted + featured ✨',
-      how4t: 'Face-off ⚖️', how4s: '3 PGs compare — best deal green లో',
+      how4t: 'Compare Now ⚖️', how4s: '3 PGs compare — best deal green లో',
       liveNote: '🌍 ఇప్పుడు live: <b>Mumbai · Pune · Delhi · Bengaluru · Hyderabad · Kota</b> — ఇంకా cities వస్తున్నాయి 🚀',
       foot: 'beta 0.1 · made with 💜 + ☕',
       colHint: 'మీ college-ని tap చెయ్యండి 👇 దాని 3km PGs తెస్తాం',
@@ -486,7 +486,7 @@ const I18N = {
       resetBtn: 'Filters reset చెయ్యండి',
       mo: '/mo', cardSub: '3-share · 2-share {p}', fSub: '/mo · 3-share',
       compareBtn: '⚖️ Compare', addedBtn: '✓ Added', waBtn: 'WhatsApp 💬',
-      clearBtn: 'Clear', faceoffBtn: 'Face-off ⚖️', faceoffTitle: 'Face-off ⚖️',
+      clearBtn: 'Clear', faceoffBtn: 'Compare Now ⚖️', faceoffTitle: 'Compare Now ⚖️',
       faceoffHint: 'Green = ఆ row లో best deal 💪', enquire: '💬 enquire',
       rowArea: '🏘️ Area', row2s: '💸 2-share', row3s: '💰 3-share', rowSingle: '🛏️ Single',
       rowDist: '📍 Distance', rowRating: '⭐ Rating', rowGender: '👥 Gender', rowFood: '🍛 Food',
@@ -544,7 +544,7 @@ const I18N = {
       pgsCount: '{n} PGs',
       cmpSection: '⚖️ Compare PGs',
       cmpPick: 'Tap PGs to add (max 3)',
-      cmpFaceoff: 'Face-off ⚖️',
+      cmpFaceoff: 'Compare Now ⚖️',
       cmpClear: 'Clear all 🧹',
       cmpSelected: 'Selected',
       cmpNone: 'No PGs selected yet',
@@ -716,7 +716,7 @@ const meals = (p) => !/kitchen/i.test(p.f);
 function picSlider(p) {
   if (!p.pics || !p.pics.length) return '';
   return `<div class="picslider"><span class="picflag">📸 ${p.pics.length}</span>${p.pics
-    .map((s, i) => `<img src="${s}" alt="${p.n} photo ${i + 1}" loading="lazy" draggable="false" />`)
+    .map((s, i) => `<img src="${s}" alt="${p.n} photo ${i + 1}" loading="lazy" draggable="false" onerror="this.style.display='none';" />`)
     .join('')}</div>`;
 }
 const hasPics = (p) => p.pics && p.pics.length;
@@ -879,9 +879,7 @@ function updateSteps() {
   }
 }
 
-function applyChrome() {
-  $('st3').textContent = `PG`;
-}
+function applyChrome() {}
 
 /* ---------- language screen (bilingual neutral — lang abhi chosen nahi) ---------- */
 function renderLang() {
@@ -1108,7 +1106,7 @@ function pgCard(p, i) {
 
 function featuredPGs(list) {
   /* owner-listed (featured:true) PGs hamesha sabse pehle */
-  return [...list].sort((a, b) => ((b.featured ? 1 : 0) - (a.featured ? 1 : 0)) || (b.r - a.r) || (a.km - b.km)).slice(0, 3);
+  return [...list].sort((a, b) => ((b.featured ? 1 : 0) - (a.featured ? 1 : 0)) || ((b.owner ? 1 : 0) - (a.owner ? 1 : 0)) || (b.r - a.r) || (a.km - b.km)).slice(0, 3);
 }
 
 /* ---------- AI suggestions (DNA #3 spirit: personalized) ---------- */
@@ -1259,7 +1257,7 @@ function renderPGs() {
 
   const listHtml = res.length
     ? res.map((p, i) => pgCard(p, i)).join('')
-    : `<div class="card empty empty-state">
+    : `${skeletonHtml}<div class="card empty empty-state">
       <div class="big">🔍</div>
       <h3>${T('emptyT')}</h3>
       <p>${T('emptySub')}</p>
@@ -1285,7 +1283,7 @@ function renderPGs() {
     ${near.length ? buildAI(ai) : ''}
     ${featHtml}
     <p class="rescount">${bits.join(' · ')}</p>
-    <div class="pg-list-shade"><div class="list">${listHtml}${skeletonHtml}</div></div>`;
+    <div class="pg-list-shade"><div class="list">${listHtml}</div></div>`;
   renderTray();
 }
 
@@ -2253,4 +2251,3 @@ applyChrome();
 state.screen = 'pgs';
 render(state.screen);
 try { history.replaceState(snap(), ''); } catch (e) {}
-
